@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Meu Jogo da Nave</title>
+  <style>
+    body { text-align: center; background: #111; color: white; font-family: sans-serif; }
+    canvas { background: black; display: block; margin: auto; }
+    h1 { margin-top: 20px; }
+    p { margin-bottom: 20px; }
+  </style>
+</head>
+
+<body>
+
+<h1>Meu Jogo da Nave</h1>
+<p>Use ← e → para mover a nave e espaço para atirar</p>
+
+<canvas id="gameCanvas" width="600" height="400"></canvas>
+
+<button onclick="reiniciar()">Reiniciar Jogo</button>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let nave = { x: 280, y: 350, width: 40, height: 30, vel: 5 };
+let tiros = [];
+
+document.addEventListener("keydown", function(event) {
+  if(event.key === "ArrowLeft") nave.x -= nave.vel;
+  if(event.key === "ArrowRight") nave.x += nave.vel;
+  if(event.key === " ") tiros.push({ x: nave.x+20, y: nave.y-10, vel: 7 });
+});
+
+function drawNave() {
+  ctx.fillStyle = "green";
+  ctx.beginPath();
+  ctx.moveTo(nave.x, nave.y);
+  ctx.lineTo(nave.x+20, nave.y-30);
+  ctx.lineTo(nave.x+40, nave.y);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawTiros() {
+  ctx.fillStyle = "red";
+  for(let i=0; i<tiros.length; i++) {
+    let t = tiros[i];
+    ctx.fillRect(t.x-2, t.y, 4, 10);
+    t.y -= t.vel;
+  }
+  tiros = tiros.filter(t => t.y > 0);
+}
+
+function gameLoop() {
+  ctx.clearRect(0,0,canvas.width, canvas.height);
+  drawNave();
+  drawTiros();
+  requestAnimationFrame(gameLoop);
+}
+
+// Reinicia a posição da nave e limpa os tiros
+function reiniciar() {
+  nave.x = 280;
+  tiros = [];
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>
